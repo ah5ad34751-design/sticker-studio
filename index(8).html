@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6547e8"><title>استوديو الملصقات الذكي</title>
+<style>
+:root{--p:#6547e8;--q:#a34cdb;--bg:#f5f3fb;--ink:#25233a;--muted:#77738b;--line:#e9e5f2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,Tahoma,Arial}header{background:linear-gradient(115deg,#5743d8,#a34cdb);color:#fff;padding:20px 16px}header>div,main{max-width:1100px;margin:auto}h1{font-size:23px;margin:0}header p{font-size:13px;margin:5px 0 0;opacity:.9}main{padding:16px 12px 50px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:14px}.tab,button,.filebtn{border:0;border-radius:12px;padding:11px 14px;font:700 13px system-ui;cursor:pointer;background:#eeeafb;color:#5140bd}.tab{white-space:nowrap}.tab.active,button.primary{background:linear-gradient(110deg,var(--p),var(--q));color:#fff}.page{display:none}.page.active{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:14px;box-shadow:0 6px 24px #29204408}h2{font-size:16px;margin:0 0 12px}.muted{color:var(--muted);font-size:12px;line-height:1.8}.row{display:flex;gap:9px}.row>*{flex:1;min-width:0}label{display:grid;gap:6px;margin:9px 0;font-size:12px;font-weight:700}input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}input[type=range]{padding:0;accent-color:var(--p)}input[type=color]{height:42px;padding:3px}input[type=file]{display:none}.filebtn{display:flex;align-items:center;justify-content:center;text-align:center}.editor{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:14px}.preview{display:grid;place-items:center;min-height:300px;padding:10px;border-radius:14px;background-color:#f7f6fa;background-image:linear-gradient(45deg,#e9e7ef 25%,transparent 25%),linear-gradient(-45deg,#e9e7ef 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e9e7ef 75%),linear-gradient(-45deg,transparent 75%,#e9e7ef 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}canvas{width:min(100%,420px);height:auto;aspect-ratio:1;touch-action:none;display:block}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.emojis{display:flex;flex-wrap:wrap;gap:5px}.emoji{font-size:23px;min-width:42px;padding:6px}.note{background:#f8f6ff;padding:10px;border-radius:12px;color:#625b7c;font-size:12px;line-height:1.8}.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.pack{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}.pack b{display:block}.pack small{color:var(--muted)}.stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:10px}.sticker{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.sticker img{width:100%;aspect-ratio:1;object-fit:contain;background:repeating-conic-gradient(#eee 0% 25%,white 0% 50%) 50%/14px 14px}.sticker small{display:block;color:var(--muted);margin:5px}.danger{background:#fff0f3;color:#b83866}.status{font-size:12px;color:#5140bd;margin-top:8px;min-height:18px}@media(max-width:760px){.editor{grid-template-columns:1fr}.preview{min-height:0}.card{padding:13px}h1{font-size:20px}}
+</style></head>
+<body>
+<header><div><h1>✂️ استوديو الملصقات الذكي</h1><p>صمّم ملصقاتك من هاتفك واحفظها ونزّلها بسهولة</p></div></header>
+<main>
+<nav class="tabs"><button class="tab active" data-tab="packs">📦 حزم الملصقات</button><button class="tab" data-tab="editor">🎨 محرر الملصقات</button></nav>
+<section id="packs" class="page active">
+<div class="card"><h2>إنشاء حزمة</h2><div class="row"><label style="flex:2">اسم الحزمة<input id="packName" maxlength="40" placeholder="ملصقاتي المضحكة"></label><label>اسم الناشر<input id="publisher" maxlength="40" value="ملصقاتي"></label></div><button class="primary" id="createPack">＋ إنشاء حزمة</button><p class="muted">تُحفظ الحزم داخل متصفح هذا الجهاز. نزّل نسخة احتياطية للاحتفاظ بها أو نقلها.</p></div>
+<div class="card"><h2>حزمك المحفوظة</h2><div id="packList" class="packs"><p class="muted">جارٍ تحميل الحزم…</p></div></div>
+</section>
+<section id="editor" class="page">
+<div class="editor">
+<div class="card"><h2>معاينة الملصق · 512 × 512</h2><div class="preview"><canvas id="canvas" width="512" height="512"></canvas></div><p class="muted">اسحب الصورة بإصبعك داخل المعاينة لتحريكها. الخلفية الشفافة تظهر بنمط المربعات.</p><div class="actions"><label class="filebtn">🖼️ اختيار صورة<input id="imageInput" type="file" accept="image/*"></label><button id="clearImage" class="danger">إزالة الصورة</button></div><div class="actions"><button id="downloadWebp" class="primary">⬇ تنزيل WebP</button><button id="reset">↺ إعادة ضبط</button></div><div id="status" class="status"></div></div>
+<div class="card"><h2>أدوات التصميم</h2>
+<label>شكل القص<select id="shape"><option value="square">مربع</option><option value="circle">دائري</option><option value="rounded">زوايا دائرية</option></select></label>
+<label>تكبير الصورة<input id="zoom" type="range" min=".5" max="3" step=".05" value="1"></label>
+<label>النص<input id="caption" maxlength="60" placeholder="اكتب عبارة قصيرة"></label>
+<div class="row"><label>لون النص<input id="textColor" type="color" value="#ffffff"></label><label>لون الحد<input id="strokeColor" type="color" value="#222222"></label></div>
+<label>حجم النص<input id="fontSize" type="range" min="18" max="84" value="44"></label>
+<label>موضع النص عموديًا<input id="textY" type="range" min="50" max="470" value="445"></label>
+<label>اختر إيموجي</label><div id="emojiList" class="emojis"></div><button id="clearEmoji">إزالة الإيموجي</button>
+<div class="actions"><button id="addSticker" class="primary" disabled>＋ أضف إلى الحزمة</button><button id="goPacks">📦 الحزم</button></div>
+<p class="note">تنزيل WebP يجهّز صورة الملصق بمقاس 512×512 وخلفية شفافة. إزالة الخلفية التلقائية غير مفعّلة حاليًا؛ لن نعرضها كميزة تعمل قبل دمج أداة فعلية.</p>
+</div></div>
+<div class="card"><h2>ملصقات الحزمة الحالية: <span id="currentName">لم تختر حزمة</span></h2><div id="currentStickers" class="stickers"></div><p class="muted">يمكنك تنزيل كل ملصق منفردًا بصيغة WebP. تصدير الحزمة كملف ZIP سنضيفه بعد التأكد من توافق تنسيق الملصقات.</p></div>
+</section>
+</main>
+<script>
+(()=>{const $=id=>document.getElementById(id),DB='sticker-studio-web-v2',STORE='packs';let db,current=null,img=null,emoji='',scale=1,dx=0,dy=0,drag=null;
+const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id'});req.onsuccess=()=>{db=req.result;renderPacks()};req.onerror=()=>msg('تعذر فتح التخزين في هذا المتصفح.');
+function msg(t){$('status').textContent=t}
+function all(){return new Promise((ok,no)=>{let r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function save(p){return new Promise((ok,no)=>{let r=db.transaction(STORE,'readwrite').objectStore(STORE).put(p);r.onsuccess=()=>ok();r.onerror=()=>no(r.error)})}
+function uid(){return 'pack-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function tab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id))}
+document.querySelectorAll('.tab').forEach(x=>x.onclick=()=>tab(x.dataset.tab));$('goPacks').onclick=()=>tab('packs');
+$('createPack').onclick=async()=>{if(!db)return;let n=$('packName').value.trim();if(!n){alert('اكتب اسم الحزمة');return}current={id:uid(),name:n,publisher:$('publisher').value.trim()||'ملصقاتي',stickers:[]};await save(current);$('packName').value='';await renderPacks();select(current.id);tab('editor')};
+async function renderPacks(){if(!db)return;let ps=await all(),el=$('packList');el.innerHTML='';if(!ps.length){el.innerHTML='<p class="muted">لم تنشئ حزمة بعد.</p>';return}ps.forEach(p=>{let d=document.createElement('div');d.className='pack';let b=document.createElement('b'),s=document.createElement('small'),open=document.createElement('button'),del=document.createElement('button');b.textContent=p.name;s.textContent=p.stickers.length+' ملصق · '+p.publisher;open.textContent='فتح الحزمة';open.className='primary';open.onclick=()=>{select(p.id);tab('editor')};del.textContent='حذف';del.className='danger';del.onclick=async()=>{if(confirm('هل تريد حذف هذه الحزمة؟')){await new Promise(ok=>{let r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(p.id);r.onsuccess=ok});if(current?.id===p.id)current=null;renderPacks();renderCurrent()}};d.append(b,s,document.createElement('br'),open,del);el.append(d)})}
+async function select(id){let p=(await all()).find(x=>x.id===id);if(!p)return;current=p;$('currentName').textContent=p.name;$('addSticker').disabled=false;renderCurrent()}
+function renderCurrent(){let el=$('currentStickers');el.innerHTML='';if(!current)return;current.stickers.forEach((s,i)=>{let d=document.createElement('div');d.className='sticker';let im=document.createElement('img');im.src=s.data;let small=document.createElement('small');small.textContent='ملصق '+(i+1);let down=document.createElement('button');down.textContent='تنزيل';down.onclick=()=>downloadData(s.data,'sticker-'+(i+1)+'.webp');let del=document.createElement('button');del.textContent='حذف';del.className='danger';del.onclick=async()=>{current.stickers.splice(i,1);await save(current);renderCurrent();renderPacks()};d.append(im,small,down,del);el.append(d)})}
+const c=$('canvas'),ctx=c.getContext('2d');
+function rounded(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function draw(){ctx.clearRect(0,0,512,512);if(img){let z=scale,fit=Math.max(512/img.width,512/img.height)*z,w=img.width*fit,h=img.height*fit,x=(512-w)/2+dx,y=(512-h)/2+dy;ctx.save();if($('shape').value==='circle'){ctx.beginPath();ctx.arc(256,256,250,0,Math.PI*2);ctx.clip()}else if($('shape').value==='rounded'){rounded(5,5,502,502,55);ctx.clip()}ctx.drawImage(img,x,y,w,h);ctx.restore()}
+let t=$('caption').value.trim();if(t){ctx.save();ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+$('fontSize').value+'px Tahoma,Arial';ctx.lineJoin='round';ctx.lineWidth=8;ctx.strokeStyle=$('strokeColor').value;ctx.fillStyle=$('textColor').value;ctx.strokeText(t,256,+$('textY').value,480);ctx.fillText(t,256,+$('textY').value,480);ctx.restore()}if(emoji){ctx.font='76px sans-serif';ctx.textAlign='center';ctx.fillText(emoji,425,85)}}
+['shape','zoom','caption','textColor','strokeColor','fontSize','textY'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='zoom')scale=+$('zoom').value;draw()}));
+$('imageInput').onchange=e=>{let f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/'))return alert('اختر ملف صورة');let u=URL.createObjectURL(f),im=new Image();im.onload=()=>{img=im;scale=1;dx=dy=0;$('zoom').value=1;draw();URL.revokeObjectURL(u);msg('تم تحميل الصورة.')};im.onerror=()=>msg('تعذر فتح الصورة.');im.src=u};
+$('clearImage').onclick=()=>{img=null;$('imageInput').value='';draw();msg('أزيلت الصورة.')};
+$('reset').onclick=()=>{scale=1;dx=dy=0;emoji='';$('zoom').value=1;$('caption').value='';$('textY').value=445;$('shape').value='square';draw();msg('أعيد ضبط التصميم.')};
+const emojis=['😀','😂','😍','🥰','😎','🥳','😇','❤️','✨','⭐','🔥','👍','👏','🎉','🌹','🙏','😭','😡','🤔','💯'];emojis.forEach(e=>{let b=document.createElement('button');b.className='emoji';b.textContent=e;b.onclick=()=>{emoji=e;draw()};$('emojiList').append(b)});$('clearEmoji').onclick=()=>{emoji='';draw()};
+function point(e){let r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*512/r.width,y:(e.clientY-r.top)*512/r.height}}
+c.onpointerdown=e=>{if(!img)return;drag=point(e);c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!drag)return;let p=point(e);dx+=p.x-drag.x;dy+=p.y-drag.y;drag=p;draw()};c.onpointerup=c.onpointercancel=()=>drag=null;
+function blob(){return new Promise(ok=>c.toBlob(ok,'image/webp',.92))}
+function downloadData(url,name){let a=document.createElement('a');a.href=url;a.download=name;a.click()}
+$('downloadWebp').onclick=async()=>{let b=await blob();if(!b)return msg('تعذر إنشاء ملف WebP.');let u=URL.createObjectURL(b);downloadData(u,'sticker.webp');setTimeout(()=>URL.revokeObjectURL(u),1500);msg('تم تجهيز الملصق بصيغة WebP.')};
+$('addSticker').onclick=async()=>{if(!current){alert('أنشئ حزمة أولًا');return}if(!img&&!$('caption').value.trim()&&!emoji){alert('أضف صورة أو نصًا أو إيموجي');return}if(current.stickers.length>=30){alert('الحد الأقصى 30 ملصقًا للحزمة.');return}let b=await blob();if(!b)return;let data=await new Promise(ok=>{let f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)});current.stickers.push({data});await save(current);renderCurrent();renderPacks();msg('أضيف الملصق وحُفظ في هذه الحزمة.')};
+draw();
+})();
+</script></body></html>

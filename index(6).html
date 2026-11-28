@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6547e8"><title>استوديو الملصقات</title>
+<style>
+:root{--p:#6547e8;--p2:#9a52dc;--bg:#f5f4fa;--ink:#25243a;--muted:#77758c;--line:#e9e6f2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,Tahoma,Arial}
+header{background:linear-gradient(115deg,#5743d8,#a34cdb);color:white;padding:18px 16px 22px}
+header .inner,main{max-width:1120px;margin:auto}h1{font-size:23px;margin:0}header p{margin:5px 0 0;font-size:13px;opacity:.9}
+main{padding:16px 12px 40px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:14px}
+.tab{border:0;border-radius:12px;padding:10px 15px;background:#eae7f6;color:#514c69;font-weight:700;white-space:nowrap}
+.tab.active{background:var(--p);color:white}.page{display:none}.page.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 6px 24px #29204408;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 12px}.muted{color:var(--muted);font-size:12px;line-height:1.7}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.editor{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:14px}
+.preview{display:grid;place-items:center;min-height:320px;border-radius:14px;padding:12px;background-color:#f7f6fa;background-image:linear-gradient(45deg,#e9e7ef 25%,transparent 25%),linear-gradient(-45deg,#e9e7ef 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e9e7ef 75%),linear-gradient(-45deg,transparent 75%,#e9e7ef 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
+canvas{width:min(100%,420px);height:auto;aspect-ratio:1;display:block;touch-action:none}
+input,select{font:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:white;color:var(--ink)}
+input[type=color]{height:42px;padding:3px}input[type=range]{padding:0;accent-color:var(--p)}
+label{font-size:12px;font-weight:700;display:grid;gap:6px;margin:9px 0}
+.row{display:flex;gap:9px}.row>*{flex:1;min-width:0}
+button,.filebtn{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:11px;padding:11px 13px;background:#eeeafb;color:#5140bd;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:6px}
+button.primary{background:linear-gradient(110deg,var(--p),var(--p2));color:#fff}
+button.dark{background:#29263e;color:white}button.warn{background:#fff0f3;color:#b83866}
+button:disabled{opacity:.45;cursor:not-allowed}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+input[type=file]{display:none}.filebtn{width:100%}
+.stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:10px}
+.sticker{border:1px solid var(--line);border-radius:13px;padding:8px;text-align:center;background:#faf9fd}
+.sticker img{width:100%;aspect-ratio:1;object-fit:contain;background:repeating-conic-gradient(#eee 0% 25%,white 0% 50%) 50%/14px 14px}
+.sticker small{display:block;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.pack{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center;background:#fff;margin:8px 0}
+.packicon{width:52px;height:52px;border-radius:12px;background:#f0edff;object-fit:cover}
+.packinfo{flex:1;min-width:0}.packinfo b{display:block}.packinfo small{color:var(--muted)}
+.emoji{font-size:22px;padding:5px;min-width:40px}.emojis{display:flex;flex-wrap:wrap;gap:5px}
+.note{padding:10px 12px;background:#f8f6ff;border-radius:12px;color:#625b7c;font-size:12px;line-height:1.7}
+#cropArea{display:none}
+@media(max-width:760px){.editor,.grid{grid-template-columns:1fr}.preview{min-height:0}.card{padding:13px}h1{font-size:20px}}
+</style></head>
+<body>
+<header><div class="inner"><h1>✂️ استوديو الملصقات</h1><p>صمّم ملصقاتك وأنشئ حزمًا تحفظها وتصدرها لواتساب</p></div></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="packs">📦 حزم الملصقات</button>
+<button class="tab" data-tab="editor">🎨 محرر الملصقات</button>
+</nav>
+<section id="packs" class="page active">
+<div class="card">
+<h2>إنشاء حزمة جديدة</h2>
+<div class="row"><label style="flex:2">اسم الحزمة<input id="packName" maxlength="40" placeholder="مثال: ملصقاتي المضحكة"></label><label>اسم الناشر<input id="publisher" maxlength="40" value="ملصقاتي"></label></div>
+<button class="primary" id="createPack">＋ إنشاء الحزمة</button>
+<p class="muted">تُحفظ الحزم على هذا الجهاز داخل المتصفح. لا تحذف بيانات المتصفح قبل تصدير نسخة احتياطية.</p>
+</div>
+<div class="card"><h2>حزمك المحفوظة</h2><div id="packList"><p class="muted">لم تنشئ حزمة بعد.</p></div></div>
+<div class="card"><h2>استيراد / نسخ احتياطي</h2><div class="actions">
+<label class="filebtn">📥 استيراد نسخة حزمة<input id="importPack" type="file" accept=".zip,application/zip"></label>
+<button id="backupAll">⬇ تصدير كل الحزم</button>
+</div><p class="muted">التصدير بصيغة ZIP. يحتاج إنشاء ملف ZIP إلى اتصال بالإنترنت لتحميل مكتبة الضغط مفتوحة المصدر من CDN.</p></div>
+</section>
+<section id="editor" class="page">
+<div class="editor">
+<div class="card">
+<h2>معاينة الملصق 512 × 512</h2>
+<div class="preview"><canvas id="canvas" width="512" height="512"></canvas></div>
+<p class="muted">اختر الصورة ثم عدّل القص والتكبير وموقع الصورة. الناتج بخلفية شفافة.</p>
+<div class="actions">
+<label class="filebtn">🖼️ اختيار صورة<input type="file" id="imageInput" accept="image/*"></label>
+<button id="removeImage" class="warn">إزالة الصورة</button>
+</div>
+</div>
+<div class="card">
+<h2>أدوات التعديل</h2>
+<label>طريقة القص<select id="cropShape"><option value="free">حر / مربع</option><option value="circle">دائري</option><option value="rounded">مربع بزوايا دائرية</option></select></label>
+<label>تكبير الصورة<input type="range" id="zoom" min="0.5" max="3" step=".05" value="1"></label>
+<div class="row"><label>تحريك أفقي<input type="range" id="panX" min="-180" max="180" value="0"></label><label>تحريك عمودي<input type="range" id="panY" min="-180" max="180" value="0"></label></div>
+<label>النص على الملصق<input id="stickerText" maxlength="60" placeholder="اكتب عبارة قصيرة"></label>
+<div class="row"><label>لون النص<input type="color" id="textColor" value="#ffffff"></label><label>لون الحد<input type="color" id="outlineColor" value="#222222"></label></div>
+<label>حجم النص<input type="range" id="textSize" min="18" max="84" value="44"></label>
+<div class="emojis" id="emojiList"></div>
+<div class="actions"><button id="addToPack" class="primary" disabled>＋ أضف إلى الحزمة</button><button id="downloadPng">⬇ تنزيل PNG</button></div>
+<p class="note">إزالة الخلفية التلقائية ستضاف كخيار تجريبي مستقل بعد دمج نموذج مجاني مفتوح المصدر. حاليًا القص والتشكيل متاحان، ولا نزعم أن الخلفية أزيلت تلقائيًا.</p>
+</div>
+</div>
+<div class="card"><h2>الملصقات في الحزمة الحالية: <span id="currentPackLabel">لم تختر حزمة</span></h2><div id="currentStickers" class="stickers"></div></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(()=> {
+const $=id=>document.getElementById(id), DB='sticker-maker-db-v1', STORE='packs';
+let db, currentPack=null, sourceImg=null, items=[];
+const req=indexedDB.open(DB,1);
+req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id'});
+req.onsuccess=()=>{db=req.result;renderPacks()};
+function allPacks(){return new Promise((res,rej)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function savePack(p){return new Promise((res,rej)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).put(p);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function delPack(id){return new Promise((res,rej)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function uid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function showTab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id))}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('createPack').onclick=async()=>{if(!db)return;const name=$('packName').value.trim();if(!name){alert('اكتب اسم الحزمة أولًا');return}const p={id:uid(),name,publisher:$('publisher').value.trim()||'ملصقاتي',stickers:[],created:Date.now()};await savePack(p);$('packName').value='';currentPack=p.id;renderPacks();selectPack(p.id);showTab('editor')};
+async function renderPacks(){if(!db)return;const packs=await allPacks();$('packList').innerHTML='';if(!packs.length){$('packList').innerHTML='<p class="muted">لم تنشئ حزمة بعد.</p>';return}packs.forEach(p=>{const d=document.createElement('div');d.className='pack';d.innerHTML=`<div class="packicon" style="display:grid;place-items:center;font-size:25px">📦</div><div class="packinfo"><b></b><small></small></div><button>فتح</button><button class="warn">حذف</button>`;d.querySelector('b').textContent=p.name;d.querySelector('small').textContent=`${p.stickers.length} ملصق · ${p.publisher}`;d.querySelectorAll('button')[0].onclick=()=>{selectPack(p.id);showTab('editor')};d.querySelectorAll('button')[1].onclick=async()=>{if(confirm('حذف الحزمة نهائيًا من هذا المتصفح؟')){await delPack(p.id);if(currentPack===p.id)currentPack=null;renderPacks()}};$('packList').appendChild(d)})}
+async function selectPack(id){const packs=await allPacks();const p=packs.find(x=>x.id===id);if(!p)return;currentPack=id;$('currentPackLabel').textContent=p.name;$('addToPack').disabled=false;renderCurrent(p)}
+async function renderCurrent(p){$('currentStickers').innerHTML='';p.stickers.forEach((s,i)=>{const d=document.createElement('div');d.className='sticker';const im=document.createElement('img');im.src=s.data;const sm=document.createElement('small');sm.textContent='ملصق '+(i+1);const del=document.createElement('button');del.className='warn';del.textContent='حذف';del.onclick=async()=>{p.stickers.splice(i,1);await savePack(p);renderCurrent(p);renderPacks()};d.append(im,sm,del);$('currentStickers').appendChild(d)})}
+const canvas=$('canvas'),ctx=canvas.getContext('2d');let emoji='';
+function draw(){ctx.clearRect(0,0,512,512);if(sourceImg){const z=+$('zoom').value,scale=Math.max(512/sourceImg.width,512/sourceImg.height)*z,w=sourceImg.width*scale,h=sourceImg.height*scale,x=(512-w)/2+(+$('panX').value),y=(512-h)/2+(+$('panY').value);ctx.save();const shape=$('cropShape').value;if(shape==='circle'){ctx.beginPath();ctx.arc(256,256,245,0,Math.PI*2);ctx.clip()}else if(shape==='rounded'){roundRect(ctx,8,8,496,496,60);ctx.clip()}ctx.drawImage(sourceImg,x,y,w,h);ctx.restore()}
+const txt=$('stickerText').value.trim();if(txt){ctx.save();ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';const size=+$('textSize').value;ctx.font=`bold ${size}px Tahoma,Arial`;ctx.lineJoin='round';ctx.lineWidth=7;ctx.strokeStyle=$('outlineColor').value;ctx.fillStyle=$('textColor').value;ctx.strokeText(txt,256,450,470);ctx.fillText(txt,256,450,470);ctx.restore()}
+if(emoji){ctx.save();ctx.textAlign='center';ctx.font='72px "Apple Color Emoji","Segoe UI Emoji"';ctx.fillText(emoji,420,90);ctx.restore()}}
+function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+['zoom','panX','panY','cropShape','stickerText','textSize','textColor','outlineColor'].forEach(id=>$(id).addEventListener('input',draw));
+$('imageInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{sourceImg=im;draw();URL.revokeObjectURL(u)};im.src=u};
+$('removeImage').onclick=()=>{sourceImg=null;$('imageInput').value='';draw()};
+const ems=['😀','😂','😍','🥰','😎','🥳','😇','❤️','✨','⭐','🔥','👍','👏','🎉','🌹','🙏'];ems.forEach(e=>{const b=document.createElement('button');b.className='emoji';b.textContent=e;b.onclick=()=>{emoji=e;draw()};$('emojiList').appendChild(b)});
+function pngBlob(){return new Promise(r=>canvas.toBlob(r,'image/png'))}
+$('downloadPng').onclick=async()=>{const b=await pngBlob();if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sticker.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)};
+$('addToPack').onclick=async()=>{if(!currentPack){alert('أنشئ حزمة أو افتح حزمة أولًا');return}if(!sourceImg&&!$('stickerText').value.trim()&&!emoji){alert('أضف صورة أو نصًا أو إيموجي');return}const b=await pngBlob();const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});const packs=await allPacks(),p=packs.find(x=>x.id===currentPack);if(p.stickers.length>=30){alert('الحد الأقصى 30 ملصقًا في الحزمة');return}p.stickers.push({data,emoji:'😀'});await savePack(p);renderCurrent(p);renderPacks();alert('أُضيف الملصق إلى الحزمة المحفوظة')};
+async function exportPack(p){if(!window.JSZip){alert('مكتبة ZIP لم تُحمّل. تحقق من اتصال الإنترنت.');return}if(p.stickers.length<3){alert('تحتاج حزمة واتساب إلى 3 ملصقات على الأقل قبل التصدير.');return}if(p.stickers.length>30)return;const zip=new JSZip(),folder=zip.folder('stickers');const arr=[];for(let i=0;i<p.stickers.length;i++){const blob=await (await fetch(p.stickers[i].data)).blob(),name=`sticker_${i+1}.png`;folder.file(name,blob);arr.push({image_file:name,emojis:['😀']})}const meta={format_version:1,identifier:p.id.slice(0,30),name:p.name,publisher:p.publisher,stickers:arr};zip.file('contents.json',JSON.stringify(meta,null,2));const blob=await zip.generateAsync({type:'blob'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(p.name.replace(/[^\w\u0600-\u06FF-]/g,'_')||'sticker-pack')+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('backupAll').onclick=async()=>{const ps=await allPacks();if(!ps.length){alert('لا توجد حزم');return}for(const p of ps)await exportPack(p)};
+$('importPack').onchange=async e=>{if(!window.JSZip){alert('تعذر تحميل قارئ ZIP');return}const f=e.target.files[0];if(!f)return;try{const z=await JSZip.loadAsync(f),meta=JSON.parse(await z.file('contents.json').async('text')),stickers=[];for(const s of meta.stickers){const file=z.file('stickers/'+s.image_file);if(file){const blob=await file.async('blob');const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)});stickers.push({data,emoji:(s.emojis||['😀'])[0]})}}const p={id:uid(),name:meta.name||'حزمة مستوردة',publisher:meta.publisher||'ملصقاتي',stickers,created:Date.now()};await savePack(p);renderPacks();selectPack(p.id);alert('تم استيراد الحزمة إلى الموقع')}catch(err){alert('ملف الحزمة غير صالح أو لا يطابق التنسيق المتوقع')}e.target.value=''};
+})();
+</script></body></html>

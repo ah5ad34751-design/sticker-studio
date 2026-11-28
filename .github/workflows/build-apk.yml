@@ -1,11 +1,11 @@
 
-name: Inspect Sticker Studio Project
+name: Build Sticker Studio APK
 
 on:
   workflow_dispatch:
 
 jobs:
-  inspect:
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -13,31 +13,40 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Extract project ZIP
-        shell: bash
         run: |
-          set -e
           ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
-
           if [ -z "$ZIP_FILE" ]; then
-            echo "لم يتم العثور على ملف ZIP"
+            echo "ZIP file not found"
             exit 1
           fi
-
           mkdir -p extracted
           unzip -q "$ZIP_FILE" -d extracted
 
-          echo "===== جميع ملفات المشروع ====="
-          find extracted/android-starter -type f | sort
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-          echo "===== إعدادات التطبيق build.gradle ====="
-          cat extracted/android-starter/app/build.gradle
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-          echo "===== إعدادات المشروع build.gradle ====="
-          cat extracted/android-starter/build.gradle
+      - name: Install Android SDK
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-          echo "===== AndroidManifest.xml ====="
-          cat extracted/android-starter/app/src/main/AndroidManifest.xml
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
-          echo "===== إعدادات سير عمل Android ====="
-          cat extracted/.github/workflows/android-apk.yml
+      - name: Build APK
+        working-directory: extracted/android-starter
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sticker-studio-debug-apk
+          path: extracted/android-starter/app/build/outputs/apk/debug/app-debug.apk
           
